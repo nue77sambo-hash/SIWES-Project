@@ -22,7 +22,7 @@ export default function ExploreLibrary() {
         const data = await getCategories();
 
         setCategories(
-          Array.isArray(data) ? data : data.results || []
+          Array.isArray(data) ? data : data.results || [] //ensure data is stored in an array format
         );
       } catch (error) {
         console.error("Unable to load categories:", error);
@@ -33,7 +33,7 @@ export default function ExploreLibrary() {
   }, []);
 
   useEffect(() => {
-    const controller = new AbortController();
+    const controller = new AbortController(); //prevent outdated work from interfering with newer results
 
     const fetchBooks = async () => {
       setLoading(true);

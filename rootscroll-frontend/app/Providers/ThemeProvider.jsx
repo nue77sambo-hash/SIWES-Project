@@ -27,7 +27,7 @@ export function ThemeProvider({ children }) {
     const newTheme = theme === "light" ? "dark" : "light";
 
     setTheme(newTheme);
-    localStorage.setItem("rootscroll-theme", newTheme);
+    localStorage.setItem("rootscroll-theme", newTheme); // initialization effect retrieves the value
 
     document.documentElement.dataset.theme = newTheme;
   };
@@ -39,7 +39,7 @@ export function ThemeProvider({ children }) {
   );
 }
 
-export function useTheme() {
+export function useTheme() { // Custom hook creation
   const context = useContext(ThemeContext);
 
   if (!context) {

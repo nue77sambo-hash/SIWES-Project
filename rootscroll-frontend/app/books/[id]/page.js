@@ -48,11 +48,12 @@ export default function BookDetails() {
     }
   }, [id]);
 
+  {/* Request to Borrow */}
   const handleRequest = async () => {
     if (!getToken()) {
       router.push(`/login?next=${encodeURIComponent(`/books/${id}`)}`);
       return;
-    }
+    } // authentication check + query parameter
 
     setRequesting(true);
     setMessage("");
@@ -76,6 +77,7 @@ export default function BookDetails() {
     }
   };
 
+  {/* Handling Saved Books */}
   const handleSave = async () => {
     if (!getToken()) {
       router.push(`/login?next=${encodeURIComponent(`/books/${id}`)}`);
@@ -106,6 +108,7 @@ export default function BookDetails() {
     }
   };
 
+  {/* loading state */}
   if (loading) {
     return (
       <div className="max-w-7xl mx-auto px-5 py-24">
@@ -114,6 +117,7 @@ export default function BookDetails() {
     );
   }
 
+  {/* handling unavailable books */}
   if (error && !book) {
     return (
       <div className="max-w-3xl mx-auto px-5 py-24 text-center">
@@ -137,15 +141,15 @@ export default function BookDetails() {
     );
   }
 
-  if (!book) return null;
+  if (!book) return null; //if no book info exists, don't render book
 
   const availableCopies = book.available_copies ?? 0;
 
   return (
-    <Suspense fallback={LoadingButton}>
+    <Suspense fallback={<LoadingButton/>}>
       <div className="max-w-7xl mx-auto px-5 md:px-8 py-14">
 
-        {/* Breadcrumb */}
+        {/* Breadcrumb nav */}
 
         <div className="flex items-center gap-2 text-xs text-muted mb-12">
 
@@ -287,7 +291,7 @@ export default function BookDetails() {
 
             {/* Tags */}
 
-            {book.tags?.length > 0 && (
+            {book.tags?.length > 0 && ( // if true render the .jsx that follows
               <div className="mt-7">
 
                 <p className="text-xs text-muted mb-3">
@@ -310,7 +314,7 @@ export default function BookDetails() {
               </div>
             )}
 
-            {/* Messages */}
+            {/* Success and Error Messages */}
 
             {message && (
               <div className="mt-7 p-4 rounded-xl bg-green-100 text-green-800 text-sm">
@@ -324,7 +328,7 @@ export default function BookDetails() {
               </div>
             )}
 
-            {/* Actions */}
+            {/* Borowing and Saving Buttons */}
 
             <div className="flex flex-col sm:flex-row gap-4 mt-9">
 

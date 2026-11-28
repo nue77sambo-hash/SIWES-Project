@@ -26,7 +26,7 @@ export default function BookCard({ book }) {
           )}
 
           <div className="absolute top-4 left-4 bg-background/90 backdrop-blur-sm px-3 py-1 rounded-full text-[10px] uppercase tracking-wider text-foreground">
-            {book.category?.name || "Programming"} // Optional chaining
+            {book.category?.name || "Programming"}
           </div>
 
         </div>
