@@ -3,12 +3,12 @@ from django.contrib.auth.models import User
 
 # Create your models here.
 
-class Category(models.Model):
+class Category(models.Model): #defines a Django model
     name = models.CharField(max_length=100, unique=True)
     description = models.TextField(blank=True)
     slug = models.SlugField(unique=True)
 
-    def __str__(self):
+    def __str__(self): #determines how a category object is represented as text
         return self.name
 
 class Tag(models.Model):
