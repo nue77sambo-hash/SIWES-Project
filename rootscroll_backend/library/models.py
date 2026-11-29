@@ -31,24 +31,27 @@ class Book(models.Model):
 
     cover_image = models.URLField(blank=True)
 
-    category = models.ForeignKey(
+    category = models.ForeignKey( # one to many relationship
         Category,
-        on_delete=models.PROTECT,
+        on_delete=models.PROTECT, # a category with books can't be deleted
         related_name="books"
     )
 
-    tags = models.ManyToManyField(
+    tags = models.ManyToManyField( # many to many relationship
         Tag,
         blank=True,
         related_name="books"
     )
 
+    #Timestamps
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    #using the book title to display a Book object as text
     def __str__(self):
         return self.title
 
+    #calculates the current number of available copies
     @property
     def available_copies(self):
         return self.copies.filter(status="available").count()
@@ -56,18 +59,19 @@ class Book(models.Model):
 class BookCopy(models.Model):
 
     class CopyStatus(models.TextChoices):
-        AVAILABLE = "available", "Available"
-        RESERVED = "reserved", "Reserved"
-        BORROWED = "borrowed", "Borrowed"
-        UNAVAILABLE = "unavailable", "Unavailable"
+        AVAILABLE = "available", "Available" # The physical copy can be reserved
+        RESERVED = "reserved", "Reserved" # The copy has been assigned to an approved request
+        BORROWED = "borrowed", "Borrowed" # The copy has been issued
+        UNAVAILABLE = "unavailable", "Unavailable" # The copy cannot currently be reserved
 
     book = models.ForeignKey(
         Book,
-        on_delete=models.CASCADE,
+        on_delete=models.CASCADE, # removing a book record removes it's copy records aswell
         related_name="copies"
     )
 
-    copy_code = models.CharField(max_length=50, unique=True)
+    #Physical copy - unique identifier
+    copy_code = models.CharField(max_length=50, unique=True) 
 
     status = models.CharField(
         max_length=20,
@@ -75,10 +79,11 @@ class BookCopy(models.Model):
         default=CopyStatus.AVAILABLE
     )
 
+    # timestamp
     added_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"{self.book.title} - {self.copy_code}"
+        return f"{self.book.title} - {self.copy_code}" #string rep
 
 class SavedBook(models.Model):
     user = models.ForeignKey(
@@ -95,6 +100,7 @@ class SavedBook(models.Model):
 
     saved_at = models.DateTimeField(auto_now_add=True)
 
+    # Preventing duplicate saved books
     class Meta:
         constraints = [
             models.UniqueConstraint(
@@ -109,11 +115,11 @@ class SavedBook(models.Model):
 class BookRequest(models.Model):
 
     class RequestStatus(models.TextChoices):
-        PENDING = "pending", "Pending"
-        APPROVED = "approved", "Approved"
-        REJECTED = "rejected", "Rejected"
-        CANCELLED = "cancelled", "Cancelled"
-        COMPLETED = "completed", "Completed"
+        PENDING = "pending", "Pending" # User submitted a request awaiting administrator action
+        APPROVED = "approved", "Approved" # Administrator approved the request
+        REJECTED = "rejected", "Rejected" # Administrator declined the request
+        CANCELLED = "cancelled", "Cancelled" # User cancelled a pending request
+        COMPLETED = "completed", "Completed" # The approved reservation was marked as completed
 
     user = models.ForeignKey(
         User,

@@ -1,6 +1,6 @@
 
-from django.urls import path, include
-from rest_framework.routers import DefaultRouter
+from django.urls import path, include # 'path' defines individual URL patterns, 'include' allows you to include URL patterns defined elsewhere
+from rest_framework.routers import DefaultRouter # automatically generates URL patterns for registered ViewSets
 
 from .views import (
     CategoryViewSet,
@@ -15,8 +15,14 @@ from .views import (
     CurrentUserView
 )
 
-router = DefaultRouter()
+"""
+ViewSets are registered with your router
+authentication views are manually assigned URL patterns
+"""
 
+router = DefaultRouter() # API router creation
+
+# registers __ViewSet under the [basename] URL prefix
 router.register("categories", CategoryViewSet, basename="categories")
 router.register("books", BookViewSet, basename="books")
 router.register("saved-books", SavedBookViewSet, basename="saved-books")
@@ -27,6 +33,21 @@ router.register(
     basename="admin-book-requests"
 )
 router.register("admin/book-copies", BookCopyViewSet, basename="book-copies")
+
+"""
+GET /api/categories/	Retrieve categories
+GET /api/books/	Retrieve books
+GET /api/books/3/	Retrieve a particular book
+POST /api/books/	Create a book
+PATCH /api/books/3/	Partially update a book
+DELETE /api/books/3/	Delete a book
+GET /api/saved-books/	Retrieve the authenticated user's saved books
+POST /api/saved-books/	Save a book
+GET /api/book-requests/	Retrieve the authenticated user's requests
+POST /api/book-requests/	Submit a reservation request
+GET /api/admin/book-requests/	Retrieve requests for administrative management
+GET /api/admin/book-copies/	Retrieve physical copies
+"""
 
 urlpatterns = [
     path("", include(router.urls)),

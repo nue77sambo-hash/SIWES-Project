@@ -41,11 +41,13 @@ from rest_framework.authentication import TokenAuthentication
 
 # Create your views here.
 
+# Manages library categories
 class CategoryViewSet(viewsets.ModelViewSet):
     queryset = Category.objects.all()
     serializer_class = CategorySerializer
     permission_classes = [IsAdminOrReadOnly]
 
+# Main catalogue API
 class BookViewSet(viewsets.ModelViewSet):
     queryset = Book.objects.select_related(
         "category"

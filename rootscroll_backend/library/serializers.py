@@ -28,12 +28,12 @@ class BookCopySerializer(serializers.ModelSerializer):
         queryset=Book.objects.all(),
         source="book",
         write_only=True
-    )
+    ) # allows frontend identify the book associated with a physical copy using database ID
 
     book_title = serializers.CharField(
         source="book.title",
         read_only=True
-    )
+    ) #exposes the title of the related book
 
     class Meta:
         model = BookCopy
@@ -48,15 +48,16 @@ class BookCopySerializer(serializers.ModelSerializer):
         read_only_fields = ["id", "added_at"]
 
 
+# main catalogue records
 class BookSerializer(serializers.ModelSerializer):
-    category = CategorySerializer(read_only=True)
-    category_id = serializers.PrimaryKeyRelatedField(
+    category = CategorySerializer(read_only=True) # nested serialization
+    category_id = serializers.PrimaryKeyRelatedField( # allows submission using ID
         queryset=Category.objects.all(),
         source="category",
         write_only=True
     )
 
-    tags = TagSerializer(many=True, read_only=True)
+    tags = TagSerializer(many=True, read_only=True) # nested tags
     tag_ids = serializers.PrimaryKeyRelatedField(
         queryset=Tag.objects.all(),
         many=True,
@@ -65,9 +66,9 @@ class BookSerializer(serializers.ModelSerializer):
         required=False
     )
 
-    available_copies = serializers.IntegerField(read_only=True)
+    available_copies = serializers.IntegerField(read_only=True) # available copies
 
-    copies = BookCopySerializer(many=True, read_only=True)
+    copies = BookCopySerializer(many=True, read_only=True) # nested copies
 
     class Meta:
         model = Book
@@ -89,6 +90,15 @@ class BookSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at"
         ]
+
+"""
+my serializer exposes both readable nested data and writable foreign-key identifiers.
+example:
+ - category displays category details
+ - category_id accepts the category ID
+ - tags displays tag objects
+ - tag_ids accepts tag IDs
+"""
 
 class SavedBookSerializer(serializers.ModelSerializer):
     book = BookSerializer(read_only=True)
@@ -133,11 +143,12 @@ class BookRequestSerializer(serializers.ModelSerializer):
             "requested_at",
             "updated_at"
         ]
+    # what the user can and cannot do
 
 class UserRegistrationSerializer(serializers.ModelSerializer):
     password = serializers.CharField(
         write_only=True,
-        validators=[validate_password]
+        validators=[validate_password] # Django's configured password validation rules
     )
 
     class Meta:
@@ -161,5 +172,5 @@ class UserRegistrationSerializer(serializers.ModelSerializer):
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ["id", "username", "email"]
+        fields = ["id", "username", "email"] # password unexposed
         read_only_fields = fields
