@@ -1,9 +1,9 @@
 from django.shortcuts import render
 from rest_framework.permissions import BasePermission, SAFE_METHODS
-from rest_framework import viewsets
+from rest_framework import viewsets # provides classes for building viewsets
 from rest_framework.permissions import AllowAny, IsAuthenticated, IsAdminUser
-from rest_framework.decorators import action
-from rest_framework.response import Response
+from rest_framework.decorators import action # allows me to define custom ViewSet endpoints
+from rest_framework.response import Response # creates http responses containing API data
 
 from .models import Category, Book
 from .serializers import CategorySerializer, BookSerializer
@@ -12,8 +12,8 @@ from django.db import models
 from rest_framework import viewsets
 from .models import SavedBook
 from .serializers import SavedBookSerializer
-from django.db import transaction
-from django.shortcuts import get_object_or_404
+from django.db import transaction # allows me to group database operations into a transaction
+from django.shortcuts import get_object_or_404 # retreives a record or raises a 404 error if it doesn't exist
 
 from rest_framework import viewsets
 from rest_framework.decorators import action
@@ -43,12 +43,13 @@ from rest_framework.authentication import TokenAuthentication
 
 # Manages library categories
 class CategoryViewSet(viewsets.ModelViewSet):
-    queryset = Category.objects.all()
-    serializer_class = CategorySerializer
-    permission_classes = [IsAdminOrReadOnly]
+    queryset = Category.objects.all() # tells the ViewSet which Category records it should work with
+    serializer_class = CategorySerializer # tells the ViewSet which serializer to use when converting category records to & form API rep...
+    permission_classes = [IsAdminOrReadOnly] # applies my custom permission class
 
 # Main catalogue API
 class BookViewSet(viewsets.ModelViewSet):
+    # optimising database queries
     queryset = Book.objects.select_related(
         "category"
     ).prefetch_related(
@@ -59,9 +60,11 @@ class BookViewSet(viewsets.ModelViewSet):
     serializer_class = BookSerializer
     permission_classes = [IsAdminOrReadOnly]
 
+    #filtering books
     def get_queryset(self):
         queryset = super().get_queryset()
 
+        # retreiving query parameters
         search = self.request.query_params.get("search")
         category = self.request.query_params.get("category")
         tag = self.request.query_params.get("tag")
@@ -72,7 +75,7 @@ class BookViewSet(viewsets.ModelViewSet):
                 models.Q(title__icontains=search) |
                 models.Q(author__icontains=search) |
                 models.Q(description__icontains=search)
-            )
+            ) # searches across three fields: Title, Author, Description
 
         if category:
             queryset = queryset.filter(category_id=category)
@@ -87,7 +90,7 @@ class BookViewSet(viewsets.ModelViewSet):
 
         return queryset
 
-    @action(
+    @action( # creates a custom API action
         detail=False,
         methods=["get"],
         permission_classes=[AllowAny]
@@ -99,6 +102,7 @@ class BookViewSet(viewsets.ModelViewSet):
 
         serializer = self.get_serializer(books, many=True)
         return Response(serializer.data)
+    # this method retreives books that have available copies, serialises them and returns the result
 
 class SavedBookViewSet(viewsets.ModelViewSet):
     serializer_class = SavedBookSerializer
@@ -124,6 +128,7 @@ class BookRequestViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated]
     http_method_names = ["get", "post", "head", "options"]
 
+    # retreiving requests
     def get_queryset(self):
         return BookRequest.objects.filter(
             user=self.request.user
@@ -133,6 +138,7 @@ class BookRequestViewSet(viewsets.ModelViewSet):
             "assigned_copy"
         )
 
+    # creating a reservation request
     def perform_create(self, serializer):
         book = serializer.validated_data["book"]
 
@@ -143,7 +149,7 @@ class BookRequestViewSet(viewsets.ModelViewSet):
                 BookRequest.RequestStatus.PENDING,
                 BookRequest.RequestStatus.APPROVED,
             ]
-        ).exists()
+        ).exists() # checking if there's an active request for the same book
 
         if active_request:
             raise ValidationError({
@@ -153,13 +159,14 @@ class BookRequestViewSet(viewsets.ModelViewSet):
         if not BookCopy.objects.filter(
             book=book,
             status=BookCopy.CopyStatus.AVAILABLE
-        ).exists():
+        ).exists(): # checking if atleast one available physical copy exists
             raise ValidationError({
                 "detail": "This book is currently unavailable."
             })
 
         serializer.save(user=self.request.user)
 
+    # cancelling a reservation
     @action(detail=True, methods=["post"])
     def cancel(self, request, pk=None):
         book_request = self.get_object()
@@ -174,7 +181,7 @@ class BookRequestViewSet(viewsets.ModelViewSet):
 
         return Response({
             "message": "Reservation request cancelled successfully."
-        })
+        }) # if the request is already approved, rejected or completed, the operation is rejected
 
 class AdminBookRequestViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = BookRequest.objects.select_related(
@@ -288,6 +295,7 @@ class AdminBookRequestViewSet(viewsets.ReadOnlyModelViewSet):
             "message": "Reservation marked as completed."
         })
 
+# manages individual physical copies
 class BookCopyViewSet(viewsets.ModelViewSet):
     queryset = BookCopy.objects.select_related("book").all()
     serializer_class = BookCopySerializer
@@ -296,7 +304,7 @@ class BookCopyViewSet(viewsets.ModelViewSet):
 class RegisterView(APIView):
     permission_classes = [AllowAny]
 
-    def post(self, request):
+    def post(self, request): # registration request
         serializer = UserRegistrationSerializer(
             data=request.data
         )
@@ -320,6 +328,7 @@ class RegisterView(APIView):
 class LoginView(APIView):
     permission_classes = [AllowAny]
 
+    # retreiving submitted credentials
     def post(self, request):
         identifier = request.data.get("identifier", "").strip()
         password = request.data.get("password", "")
@@ -344,6 +353,7 @@ class LoginView(APIView):
         except User.DoesNotExist:
             username = identifier
 
+        # authenticating the user
         user = authenticate(
             request,
             username=username,
